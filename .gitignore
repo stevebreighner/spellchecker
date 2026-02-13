@@ -1,0 +1,6 @@
+# LanguageTool cache/artifacts
+.cache/language_tool_python/
+
+# Python cache
+__pycache__/
+*.pyc

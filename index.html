@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Spellcheck</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  textarea { width: 100%; height: 150px; margin-bottom: 10px; }
+  .highlight { background-color: #ffe0e0; font-weight: bold; cursor: pointer; }
+  #results { margin-top: 20px; white-space: pre-wrap; }
+  #suggestionBox {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    display: none;
+    background-color: #f9f9f9;
+  }
+</style>
+</head>
+<body>
+
+<h1>Local Spellcheck</h1>
+<textarea id="textInput" placeholder="Type your text here..."></textarea>
+<button id="checkBtn">Check Text</button>
+<div id="statusLine" style="margin-top:8px;font-size:14px;color:#333;">Status: idle</div>
+
+<div id="results"></div>
+<div id="suggestionBox"></div>
+<div id="issuePanel" style="margin-top:14px;border:1px solid #ddd;padding:10px;background:#fafafa;">
+  <b>Issues</b>
+  <div id="issueSummary" style="margin-top:6px;color:#555;">Run a check to populate issues.</div>
+  <div id="issueList" style="margin-top:8px;max-height:220px;overflow:auto;"></div>
+</div>
+
+<script src="spell_ui.js"></script>
+<script>
+const checkBtn = document.getElementById("checkBtn");
+const textInput = document.getElementById("textInput");
+const resultsDiv = document.getElementById("results");
+const suggestionBox = document.getElementById("suggestionBox");
+const statusLine = document.getElementById("statusLine");
+const issuePanel = document.getElementById("issuePanel");
+
+// Legacy box no longer used for actions; keep hidden to avoid UI conflicts.
+suggestionBox.style.display = "none";
+
+function setStatus(label, color = "#333") {
+  statusLine.textContent = `Status: ${label}`;
+  statusLine.style.color = color;
+}
+
+async function probeApi() {
+  setStatus("checking API...", "#555");
+  try {
+    const res = await fetch("http://127.0.0.1:8000/");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    setStatus("API running", "#0b7a0b");
+  } catch (err) {
+    setStatus("API not reachable", "#b00020");
+  }
+}
+
+checkBtn.addEventListener("click", async () => {
+  try {
+    setStatus("check button clicked; scanning...", "#1f4b99");
+    await runCheckAndRender(textInput, resultsDiv, issuePanel);
+    setStatus("scan complete", "#0b7a0b");
+  } catch (err) {
+    resultsDiv.innerHTML = "<p style='color:red'>Error contacting API. Is it running?</p>";
+    setStatus("scan failed; API error", "#b00020");
+    console.error(err);
+  }
+});
+
+probeApi();
+</script>
+
+</body> 
+
+</html>

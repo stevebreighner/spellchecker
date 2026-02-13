@@ -1,0 +1,7 @@
+# Book-specific canonical terms (one per line)
+# Add character names, places, made-up words, spellings you want enforced.
+# Example:
+# Eryndor
+# Kalen
+# Whitefall
+
